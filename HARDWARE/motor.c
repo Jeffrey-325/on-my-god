@@ -10,6 +10,7 @@ extern float start;
 float speed_now_zuo = 0, speed_now_you = 0;   /* 实际速度，TIM6 中断每 10ms 更新 */
 float speed_set_zuo = 0, speed_set_you = 0;   /* 目标速度，主循环随时改 */
 
+float encoder_now_zuo = 0, encoder_now_you = 0;   
 
 
 

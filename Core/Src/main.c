@@ -136,14 +136,16 @@ int main(void)
 //		printf("------%d\r\n  %d\r\n  %d\r\n  %d\r\n  %d\r\n  %d\r\n-----",Out_2,Out_3,Out_4,Out_5,Out_6,Out_7);
 //		HAL_Delay(1000);
 //		VOFA_Process();
-//		Angle_Control(90,1000,1000);
+		//Angle_Control(30,2000,2000);
 		
+		
+		//xunji_1(2000,2000);
 		
 		//Test1();
 		//Test2();
 		//Test3();
-		//Key_Poll();
-		Test4();
+//		Key_Poll();
+		//Test4();
 		
   }
   /* USER CODE END 3 */

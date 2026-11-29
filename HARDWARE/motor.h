@@ -20,6 +20,8 @@ void bai(void);
 #define you_IN2_Pin GPIO_PIN_4
 extern float speed_now_zuo, speed_now_you;
 extern float speed_set_zuo, speed_set_you;
+extern float encoder_now_zuo, encoder_now_you;   
+
 void Speed_Control(float target_zuo, float target_you);
 //#define TIM_Encoder_Zuo TIM2
 //#define TIM_Encoder_You TIM1

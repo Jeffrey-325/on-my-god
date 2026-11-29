@@ -46,8 +46,10 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		
 		/* Disabled during VOFA speed tuning: avoid UART mixing and long ISR. */
 		IMU_Update(angle);
-		speed_now_zuo = (float)Encoder2_GetDelta();   /* 左轮 */
-    speed_now_you = (float)Encoder_GetDelta();    /* 右轮 */
+//		speed_now_zuo = (float)Encoder2_GetDelta();   /* 左轮 */
+//    speed_now_you = (float)Encoder_GetDelta();    /* 右轮 */
+		encoder_now_zuo = (float)Encoder2_GetCount();   /* 左轮 */
+		encoder_now_you = (float)Encoder_GetCount();
 		if(aaa == 0)
 		{
 			SET_Motor_PWM(0,0);
@@ -59,7 +61,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (aaa == 2) //第二题C->D
 		{
-			Angle_Control(180,2000,2000);
+			Angle_Control(178,2000,2000);
 		}
 		else if (aaa == 3) //第三题A->C
 		{
@@ -67,7 +69,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (aaa == 4) //第三题B->D
 		{
-			Angle_Control(144,2000,2000);
+			Angle_Control(145,2000,2000);
 		}
 	}
 	
