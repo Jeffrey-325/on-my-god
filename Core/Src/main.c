@@ -40,6 +40,7 @@
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
 
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -82,7 +83,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -144,7 +144,7 @@ int main(void)
 		//Test1();
 		//Test2();
 		//Test3();
-//		Key_Poll();
+		Key_Poll();
 		//Test4();
 		
   }

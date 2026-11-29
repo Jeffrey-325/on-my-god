@@ -16,6 +16,7 @@
 
 static int part = 0;
 static int part3 = 0;
+static uint8_t test4_laps;  /* 第四题已完成的圈数，按键重新选题时清零。 */
 
 #define POINT_SIGNAL_MS 500U          /* 每次提示持续时间，单位：毫秒 */
 #define POINT_SIGNAL_PORT GPIOD      /* 提示模块接在 PD12 */
@@ -57,8 +58,8 @@ static void PointSignal_Update(void)
 #define FIND_LINE_SAMPLE_MS 5U       /* 灰度采样间隔 */
 #define FIND_LINE_CONFIRM 3U        /* 连续看到黑线的确认次数 */
 #define FIND_LINE_SWING_MS 100U     /* 单侧摆头的时间，实车可调 */
-#define FIND_LINE_FAST_PWM 1700     /* 转弯时外侧轮的 PWM */
-#define FIND_LINE_SLOW_PWM 800      /* 转弯时内侧轮的 PWM，保持前进 */
+#define FIND_LINE_FAST_PWM 2200     /* 转弯时外侧轮的 PWM */
+#define FIND_LINE_SLOW_PWM 1400      /* 转弯时内侧轮的 PWM，保持前进 */
 
 enum { FIND_LINE_IDLE, FIND_LINE_WAIT, FIND_LINE_SCAN };
 static uint8_t find_line_state;
@@ -134,6 +135,8 @@ void all_init(void)
 	encoder1_num = 0;
 	encoder2_num = 0;
 	part = 0;
+    part3 = 0;
+    test4_laps = 0U;
     find_line_state = FIND_LINE_IDLE;  /* 按键重新选题时取消上一次找线。 */
 }
 
@@ -163,7 +166,10 @@ void Test1(void)
 		///// aaa = 0 -> 停车   1 -> 直线    2 -> 180   3 ->  45  4 -> 135
 void Test2(void)
 {
-	
+    enum { TEST2_FIND_FAILED = 5, TEST2_FIND_B, TEST2_FIND_D };
+    /* 填入 AB、CD 各自的实测计数；为 0 时先看到黑线再确认。 */
+    const uint32_t ab_find_counts = 0U;
+    const uint32_t cd_find_counts = 0U;
 	static uint8_t arc_seen = 0;
 	static uint32_t last_line_ms = 0;
 	
@@ -173,19 +179,37 @@ void Test2(void)
 	
 	switch(part)
 	{
-		case 0:         //A->B 直线
-			aaa = 1;
-		if(Gray_Read_Filter())   
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 5;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part = 1;
-            PointSignal_Start();  /* 第二题：到 B 点，进入右侧圆弧。 */
-			
+    case 0:
+    case 2:
+    case TEST2_FIND_B:
+    case TEST2_FIND_D: {
+        const uint8_t toward_b = (part == 0 || part == TEST2_FIND_B);
+        const uint32_t counts = toward_b ? ab_find_counts : cd_find_counts;
+        int result;
 
-		}
-		break;
+        if (part == 0 || part == 2) {
+            /* 计数未到时保持原直行模式，摆头时由找线函数接管电机。 */
+            if (find_line_state != FIND_LINE_SCAN) aaa = toward_b ? 1 : 2;
+            if (counts == 0U) {
+                if (!Gray_Read_Filter()) break;
+                part = toward_b ? TEST2_FIND_B : TEST2_FIND_D;
+            }
+        }
+        result = FindBlackLineAfterCounts(counts);
+        if (result == 0) break;
+        if (result < 0) {
+            part = TEST2_FIND_FAILED;  /* 找线超时已停车，不进入圆弧。 */
+            break;
+        }
+        /* 确认黑线后再提示并开始循迹。 */
+        arc_seen = 1U;
+        last_line_ms = HAL_GetTick();
+        aaa = 5;
+        part = toward_b ? 1 : 3;
+        PointSignal_Start();
+        xunji_1(2000, 2000);
+        break;
+    }
 		
 	case 1: {  // B->C 循迹
 		
@@ -207,19 +231,6 @@ void Test2(void)
 }
  
 		
-		case 2:   // C->D 直线
-			aaa = 2;
-
-			if(Gray_Read_Filter())   
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 5;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part = 3;
-            PointSignal_Start();  /* 第二题：到 D 点，进入左侧圆弧。 */
-			
-		}
-			break;
 		
 		case 3: {  // B->C 循迹
     uint32_t now = HAL_GetTick();
@@ -258,6 +269,10 @@ void Test2(void)
 
 int Test3(void)
 {
+    enum { TEST3_FIND_FAILED = 5, TEST3_FIND_C, TEST3_FIND_D };
+    /* 填入从直线起点到接近黑线处的实际计数。0 表示先用灰度触发找线。 */
+    const uint32_t ac_find_counts = 7200U;
+    const uint32_t bd_find_counts = 7800U;
 //	static  int part3 = 0;
 	
 	static uint8_t arc_seen = 0;
@@ -267,17 +282,40 @@ int Test3(void)
 
 		switch(part3)
 	{
-		case 0:      //A->C 斜45直线
-			aaa = 3;
-		if(Gray_Read_Filter())   
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 5;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part3 = 1;
-            PointSignal_Start();  /* 到 C 点，进入右侧圆弧。 */
-		}
-		break;
+    case 0:
+    case 2:
+    case TEST3_FIND_C:
+    case TEST3_FIND_D: {
+        const uint8_t toward_c = (part3 == 0 || part3 == TEST3_FIND_C);
+        uint32_t counts = toward_c ? ac_find_counts : bd_find_counts;
+        int result;
+
+        if (part3 == 0 || part3 == 2) {
+            /* 达到计数前继续直行；开始摆头后不再覆盖找线的电机模式。 */
+            if (find_line_state != FIND_LINE_SCAN) aaa = toward_c ? 3 : 4;
+            if (counts == 0U) {
+                if (!Gray_Read_Filter()) break;
+                part3 = toward_c ? TEST3_FIND_C : TEST3_FIND_D;
+            }
+        }
+
+        result = FindBlackLineAfterCounts(counts);
+        if (result == 0) break;
+        if (result < 0) {
+            /* 找线失败已停车，不进入圆弧，也不计为完成一圈。 */
+            part3 = TEST3_FIND_FAILED;
+            break;
+        }
+
+        /* 已确认有黑线，再开始圆弧循迹，并更新最后见线时间。 */
+        arc_seen = 1U;
+        last_line_ms = HAL_GetTick();
+        aaa = 5;
+        part3 = toward_c ? 1 : 3;
+        PointSignal_Start();
+        xunji_1(2000, 2000);
+        break;
+    }
 			
 		
 		case 1: {      //C->B 环
@@ -298,17 +336,6 @@ int Test3(void)
     xunji_1(2000, 2000);
     break;}
 		
-		case 2:
-			aaa = 4;
-		if(Gray_Read_Filter())   
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 5;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part3 = 3;
-            PointSignal_Start();  /* 到 D 点，进入左侧圆弧。 */
-		}
-		break;
 		
 		case 3:
 			{  // B->C 循迹
@@ -335,36 +362,20 @@ int i = 0;
 
 void Test4(void)
 {
-	int count = 0;
-	switch(count){
-		case 0:
-		{Test3();
-			if (Test3() == 4 ){ count = 1; }
-		  break;
-		}
-		case 1:
-		{Test3();
-			if (Test3() == 4 ){ count = 2; }
-		  break;
-		}
-		
-		case 2:
-		{Test3();
-			if (Test3() == 4 ){ count = 3 ; }
-		  break;
-		}
+    if (test4_laps >= 4U) {
+        PointSignal_Update();  /* 最后一圈停车后也要按时关闭提示。 */
+        return;
+    }
 
-		case 3:
-		{Test3();
-			if (Test3() == 4 ){ aaa = 0; }
-		  break;
-		}
-		
+    /* 每轮主循环只调用一次，直接使用第三题的 AC、BD 找线计数。 */
+    if (Test3() != 4) return;
 
-	}
-	
-	
-	aaa = 0;
+    ++test4_laps;
+    if (test4_laps < 4U) {
+        part3 = 0;  /* 下一圈重新记录 AC 的编码器起点。 */
+        aaa = 3;
+    }
+    /* 第四圈保留第三题在 A 点设置的停车状态。 */
 	
 	
 	

@@ -51,7 +51,7 @@ void Key_Poll(void)
 
     switch (active_task) {
     case 1U: Test2(); break;
-    case 2U: Test1(); break;
+    case 2U: Test1(); break;  //应该是1，临时改成 4 了 
     case 3U: Test3(); break;
     case 4U: Test4(); break;
     default: break;
