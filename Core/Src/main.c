@@ -137,7 +137,7 @@ int main(void)
 //		printf("------%d\r\n  %d\r\n  %d\r\n  %d\r\n  %d\r\n  %d\r\n-----",Out_2,Out_3,Out_4,Out_5,Out_6,Out_7);
 //		HAL_Delay(1000);
 //		VOFA_Process();
-		//Angle_Control(30,2000,2000);
+//		Angle_Control(0,2000,2000);
 		
 		
 		//xunji_1(2000,2000);
@@ -147,6 +147,7 @@ int main(void)
 		//Test3();
 		Key_Poll();
 		//Test4();
+		
 		
   }
   /* USER CODE END 3 */
