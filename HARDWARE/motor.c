@@ -84,36 +84,52 @@ int zuo_bianma = 0,you_bianma = 0;
 
 /*位置环*/
 
- void xunji_1(int zuo_basic,int you_basic)
+void xunji_1(int zuo_basic,int you_basic)
 {
-//	int xunji_p=200;
-	float err=0.0f;
-	float out=0.0f;
-	float count = 0.0f;
-	
- if(Out_1==1){err +=9; count ++;}
- if(Out_2==1){err +=8; count ++;}
- if(Out_3==1){err +=3; count ++;}
- if(Out_4==1){err +=1; count ++;}
-	
- if(Out_8==1){err -=9; count ++;}
- if(Out_7==1){err -=8; count ++;}
- if(Out_6==1){err -=3; count ++;}
- if(Out_5==1){err -=1; count ++;}
- 
- //防止除零
-	if(count != 0.0f)
-        out = err / count;
-    else
-        out = 0.0f;
-	
- PID_location(0, out,&Gray_PID);
-	
+    static const int8_t weights[] = {9, 8, 3, 1, -1, -3, -8, -9};
+    static int8_t last_direction;
+    static uint32_t last_call_ms, last_line_ms;
+    const uint8_t sensors[] = {Out_1, Out_2, Out_3, Out_4,
+                               Out_5, Out_6, Out_7, Out_8};
+    const uint32_t now = HAL_GetTick();
+    int white_sum = 0;
+    unsigned int white_count = 0;
+    unsigned int i;
+    float out;
 
-	SET_Motor_PWM(zuo_basic + Gray_PID.out,you_basic - Gray_PID.out);
+    /* 离开循迹一段时间后，不沿用上一段圆弧的找线方向。 */
+    if ((uint32_t)(now - last_call_ms) >= 100U) last_direction = 0;
+    last_call_ms = now;
 
+    /* 保留原循迹权值；低电平是黑线，八路全为高电平才算丢线。 */
+    for (i = 0; i < 8U; ++i) {
+        if (sensors[i] == GPIO_PIN_SET) {
+            white_sum += weights[i];
+            ++white_count;
+        }
+    }
 
-	
+    if (white_count < 8U) {
+        last_line_ms = now;
+        /* 居中或两侧对称时没有新方向，保留最近一次明确的转向。 */
+        if (white_sum > 0) last_direction = -1;
+        if (white_sum < 0) last_direction = 1;
+        out = white_count ? (float)white_sum / white_count : 0.0f;
+        PID_location(0, out, &Gray_PID);
+        SET_Motor_PWM(zuo_basic + Gray_PID.out, you_basic - Gray_PID.out);
+        return;
+    }
+
+    /* 丢线后延续最后一次转向：两轮都前进，内轮比外轮慢。 */
+    if (last_direction != 0 && (uint32_t)(now - last_line_ms) >= 150U) {
+        SET_Motor_PWM(0, 0);
+    } else if (last_direction > 0) {
+        SET_Motor_PWM(zuo_basic / 2, you_basic / 4);
+    } else if (last_direction < 0) {
+        SET_Motor_PWM(zuo_basic / 4, you_basic / 2);
+    } else {
+        SET_Motor_PWM(zuo_basic, you_basic);
+    }
 }
 
 /*灰度输入防抖：周期调用，连续两次采样相同才更新结果 */

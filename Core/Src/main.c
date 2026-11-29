@@ -122,7 +122,8 @@ int main(void)
 //		Speed_Control(50,50);
 		start = angle[0];
 //	SET_Motor_PWM(2000,2000);
-		
+		 HAL_GPIO_WritePin(GPIOD,GPIO_PIN_12,GPIO_PIN_SET);   
+
 	
   /* USER CODE END 2 */
 

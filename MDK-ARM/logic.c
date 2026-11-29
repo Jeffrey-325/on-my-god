@@ -57,9 +57,9 @@ static void PointSignal_Update(void)
 
 #define FIND_LINE_SAMPLE_MS 5U       /* 灰度采样间隔 */
 #define FIND_LINE_CONFIRM 3U        /* 连续看到黑线的确认次数 */
-#define FIND_LINE_SWING_MS 100U     /* 单侧摆头的时间，实车可调 */
-#define FIND_LINE_FAST_PWM 2200     /* 转弯时外侧轮的 PWM */
-#define FIND_LINE_SLOW_PWM 1400      /* 转弯时内侧轮的 PWM，保持前进 */
+#define FIND_LINE_SWING_MS 300U     /* 单侧摆头的时间，实车可调 */
+#define FIND_LINE_FAST_PWM 3000     /* 转弯时外侧轮的 PWM */
+#define FIND_LINE_SLOW_PWM 0      /* 转弯时内侧轮的 PWM，保持前进 */
 
 enum { FIND_LINE_IDLE, FIND_LINE_WAIT, FIND_LINE_SCAN };
 static uint8_t find_line_state;
@@ -272,7 +272,7 @@ int Test3(void)
     enum { TEST3_FIND_FAILED = 5, TEST3_FIND_C, TEST3_FIND_D };
     /* 填入从直线起点到接近黑线处的实际计数。0 表示先用灰度触发找线。 */
     const uint32_t ac_find_counts = 7200U;
-    const uint32_t bd_find_counts = 7800U;
+    const uint32_t bd_find_counts = 7900U;
 //	static  int part3 = 0;
 	
 	static uint8_t arc_seen = 0;
