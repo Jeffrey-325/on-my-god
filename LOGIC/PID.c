@@ -58,9 +58,9 @@ PID_LocTypeDef you_motor = //右轮速度环PID
 
 PID_LocTypeDef Gray_PID = //位置环PID
 {
-        .kp = 400,
+        .kp = 1200,
         .ki = 0,
-        .kd = 6,
+        .kd = 50,
         .ek = 0,
         .ek1 = 0,
         .last_err_diff = 0,

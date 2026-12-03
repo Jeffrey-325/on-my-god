@@ -57,19 +57,31 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			/*第一题无线走直线*/
 		if(aaa == 1)
 		{
-			Angle_Control(0,2000,2000);
+			Angle_Control(0,3500,3500);
 		}
 		else if (aaa == 2) //第二题C->D
 		{
-			Angle_Control(178,2000,2000);
+			Angle_Control(178,3500,3500);
 		}
 		else if (aaa == 3) //第三题A->C
 		{
-			Angle_Control(40,2000,2000);
+			Angle_Control(40,3500,3500);
 		}
 		else if (aaa == 4) //第三题B->D
 		{
-			Angle_Control(144,2000,2000);
+			Angle_Control(145,3500,3500);
+		}
+				else if (aaa == 5) //T4第二圈
+		{
+			Angle_Control(146,3500,3500);
+		}
+				else if (aaa == 6) //T4第三圈
+		{
+			Angle_Control(147,3500,3500);
+		}
+				else if (aaa == 7) //T4第四圈
+		{
+			Angle_Control(149,3500,3500);
 		}
 	}
 	

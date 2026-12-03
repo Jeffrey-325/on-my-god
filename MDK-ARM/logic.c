@@ -90,7 +90,7 @@ int FindBlackLineAfterCounts(uint32_t target_counts)
         if ((right + left) / 2 < (int64_t)target_counts) return 0;
 
         /* 模式 5 由主循环写 PWM，避免 TIM6 的直行控制覆盖摆头。 */
-        aaa = 5;
+        aaa = 9;
         SET_Motor_PWM(0, 0);
         scan_started = now;
         last_sample = now - FIND_LINE_SAMPLE_MS;
@@ -100,7 +100,7 @@ int FindBlackLineAfterCounts(uint32_t target_counts)
 
     if ((uint32_t)(now - last_sample) >= FIND_LINE_SAMPLE_MS) {
         last_sample = now;
-        if (Gray_Read_Filter()) {
+        if (Gray_Read_Filter(3U)) {
             if (++line_samples >= FIND_LINE_CONFIRM) {
                 aaa = 0;
                 SET_Motor_PWM(0, 0);
@@ -150,7 +150,7 @@ void Test1(void)
     PointSignal_Update();
     if (stopped) return;             /* 停住后彻底不管 aaa */
 
-    if (Gray_Read_Filter())
+    if (Gray_Read_Filter(3U))
     {
         stopped = 1;
         aaa = 0; /* 1 → 0，只变这一次 */
@@ -191,7 +191,7 @@ void Test2(void)
             /* 计数未到时保持原直行模式，摆头时由找线函数接管电机。 */
             if (find_line_state != FIND_LINE_SCAN) aaa = toward_b ? 1 : 2;
             if (counts == 0U) {
-                if (!Gray_Read_Filter()) break;
+                if (!Gray_Read_Filter(3U)) break;
                 part = toward_b ? TEST2_FIND_B : TEST2_FIND_D;
             }
         }
@@ -204,7 +204,7 @@ void Test2(void)
         /* 确认黑线后再提示并开始循迹。 */
         arc_seen = 1U;
         last_line_ms = HAL_GetTick();
-        aaa = 5;
+        aaa = 9;
         part = toward_b ? 1 : 3;
         PointSignal_Start();
         xunji_1(2000, 2000);
@@ -214,7 +214,7 @@ void Test2(void)
 	case 1: {  // B->C 循迹
 		
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter();
+    uint8_t on_line = Gray_Read_Filter(3U);
 
     if (on_line) {
         arc_seen = 1;
@@ -234,7 +234,7 @@ void Test2(void)
 		
 		case 3: {  // B->C 循迹
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter();
+    uint8_t on_line = Gray_Read_Filter(3U);
 
     if (on_line) 
 			{
@@ -263,17 +263,11 @@ void Test2(void)
 		
 	}
 	
-}		
-
-
+}	
 
 int Test3(void)
 {
-    enum { TEST3_FIND_FAILED = 5, TEST3_FIND_C, TEST3_FIND_D };
-    /* 填入从直线起点到接近黑线处的实际计数。0 表示先用灰度触发找线。 */
-    const uint32_t ac_find_counts = 7300U;
-    const uint32_t bd_find_counts = 7900U;
-//	static  int part3 = 0;
+	// static  int part3 = 0;
 	
 	static uint8_t arc_seen = 0;
 	static uint32_t last_line_ms = 0;
@@ -282,46 +276,23 @@ int Test3(void)
 
 		switch(part3)
 	{
-    case 0:
-    case 2:
-    case TEST3_FIND_C:
-    case TEST3_FIND_D: {
-        const uint8_t toward_c = (part3 == 0 || part3 == TEST3_FIND_C);
-        uint32_t counts = toward_c ? ac_find_counts : bd_find_counts;
-        int result;
-
-        if (part3 == 0 || part3 == 2) {
-            /* 达到计数前继续直行；开始摆头后不再覆盖找线的电机模式。 */
-            if (find_line_state != FIND_LINE_SCAN) aaa = toward_c ? 3 : 4;
-            if (counts == 0U) {
-                if (!Gray_Read_Filter()) break;
-                part3 = toward_c ? TEST3_FIND_C : TEST3_FIND_D;
-            }
-        }
-
-        result = FindBlackLineAfterCounts(counts);
-        if (result == 0) break;
-        if (result < 0) {
-            /* 找线失败已停车，不进入圆弧，也不计为完成一圈。 */
-            part3 = TEST3_FIND_FAILED;
-            break;
-        }
-
-        /* 已确认有黑线，再开始圆弧循迹，并更新最后见线时间。 */
-        arc_seen = 1U;
-        last_line_ms = HAL_GetTick();
-        aaa = 5;
-        part3 = toward_c ? 1 : 3;
-        PointSignal_Start();
-        xunji_1(2000, 2000);
-        break;
-    }
+		case 0:      //A->C 斜45直线
+			aaa = 3;
+		if(Gray_Read_Filter(3U))
+		{
+			aaa = 0;
+			arc_seen = 0;
+			aaa = 9;  // 循迹模式：当前 TIM6 对这个值不写 PWM
+			part3 = 1;
+            PointSignal_Start();  /* 到 C 点，进入右侧圆弧。 */
+		}
+		break;
 			
 		
 		case 1: {      //C->B 环
 			 
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter();
+    uint8_t on_line = Gray_Read_Filter(3U);
 
     if (on_line) {
         arc_seen = 1;
@@ -336,11 +307,22 @@ int Test3(void)
     xunji_1(2000, 2000);
     break;}
 		
+		case 2:
+			aaa = 4;
+		if(Gray_Read_Filter(3U))
+		{
+			aaa = 0;
+			arc_seen = 0;
+			aaa = 9;  // 循迹模式：当前 TIM6 对这个值不写 PWM
+			part3 = 3;
+            PointSignal_Start();  /* 到 D 点，进入左侧圆弧。 */
+		}
+		break;
 		
 		case 3:
 			{  // B->C 循迹
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter();
+    uint8_t on_line = Gray_Read_Filter(3U);
 
     if (on_line) {
         arc_seen = 1;
@@ -358,26 +340,42 @@ int Test3(void)
 	}
 	return part3;
 }
+
+
+
+
+
+
 int i = 0;
 
 void Test4(void)
 {
+    int route_part;
+
+    /* 4 圈跑完：停车待机 */
     if (test4_laps >= 4U) {
-        PointSignal_Update();  /* 最后一圈停车后也要按时关闭提示。 */
+        PointSignal_Update();
+        aaa = 0;
         return;
     }
 
-    /* 每轮主循环只调用一次，直接使用第三题的 AC、BD 找线计数。 */
-    if (Test3() != 4) return;
+    /* 一圈没跑完就继续推进第三题的状态机 */
+    route_part = Test3();
+    if (route_part == 2 && test4_laps > 0U) {
+        /* 只在 B 到 D 的直线段切换：第 2、3、4 圈分别用 5、6、7。 */
+        aaa = 4 + test4_laps;
+    }
+    if (route_part != 4) return;
 
     ++test4_laps;
+
     if (test4_laps < 4U) {
-        part3 = 0;  /* 下一圈重新记录 AC 的编码器起点。 */
-        aaa = 3;
+        part3 = 0;                 /* 复位第三题，开始下一圈 */
+        aaa = 3;                   /* 立即起步，避免中间空一拍 */
+    } else {
+        aaa = 0;                   /* 第 4 圈结束，停车 */
     }
-    /* 第四圈保留第三题在 A 点设置的停车状态。 */
-	
-	
+
 	
 	
 	
@@ -410,7 +408,7 @@ void Test4(void)
 //        armed = 0;
 //        segment_since = color_since = now;
 //        sample_at = now - 10U;
-//        last_black = Gray_Read_Filter();
+//        last_black = Gray_Read_Filter(3U);
 //        right_origin = Encoder_GetCount();
 //        left_origin = Encoder2_GetCount();
 //    }
@@ -418,7 +416,7 @@ void Test4(void)
 //    if ((uint32_t)(now - sample_at) < 10U) return;
 //    sample_at = now;
 
-//    black = Gray_Read_Filter();
+//    black = Gray_Read_Filter(3U);
 //    if (black != last_black) {
 //        last_black = black;
 //        color_since = now;
@@ -442,7 +440,7 @@ void Test4(void)
 //        if (armed && black && (uint32_t)(now - color_since) >= 20U &&
 //            (!distance_enabled || cm >= 100.0f)) {
 //            part = (part == AC) ? CB : DA;
-//            aaa = 5;
+//            aaa = 9;
 //            xunji_1(2000, 2000);
 //            goto next_segment;
 //        }

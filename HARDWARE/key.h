@@ -6,9 +6,8 @@
 #define key1 (HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_9)  == GPIO_PIN_RESET)
 #define key2 (HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_10) == GPIO_PIN_RESET)
 #define key3 (HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_11) == GPIO_PIN_RESET)
-#define key4 (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_11)  == GPIO_PIN_RESET)
 
-/* Call after GPIO initialization, on every pass through the main loop. */
+/* GPIO 初始化后，在主循环中反复调用。 */
 void Key_Poll(void);
 
 #endif

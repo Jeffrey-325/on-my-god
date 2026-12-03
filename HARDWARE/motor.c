@@ -132,17 +132,24 @@ void xunji_1(int zuo_basic,int you_basic)
     }
 }
 
-/*灰度输入防抖：周期调用，连续两次采样相同才更新结果 */
 
-uint8_t Gray_Read_Filter(void)
+/* 每次调用采样一次，新状态连续出现 sample_count 次才更新输出。 */
+uint8_t Gray_Read_Filter(uint8_t sample_count)
 {
-    static uint8_t last = 0, value = 0;
+    static uint8_t value;
+    static uint8_t pending_count;
 
     uint8_t now = (Out_1 == 0 || Out_2 == 0 || Out_3 == 0 || Out_4 == 0 ||
                    Out_5 == 0 || Out_6 == 0 || Out_7 == 0 || Out_8 == 0) ? 1 : 0;
 
-    if (now == last) value = now;
-    last = now;
+    /* 传 0 按 1 次处理；读回旧状态就清零，避免把断续采样累加。 */
+    if (sample_count == 0U) sample_count = 1U;
+    if (now == value) {
+        pending_count = 0U;
+    } else if (++pending_count >= sample_count) {
+        value = now;
+        pending_count = 0U;
+    }
 
     return value;
 }
