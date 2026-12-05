@@ -65,7 +65,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (aaa == 3) //第三题A->C
 		{
-			Angle_Control(39,3500,3500);
+			Angle_Control(40,3500,3500);
 		}
 		else if (aaa == 4) //第三题B->D
 		{

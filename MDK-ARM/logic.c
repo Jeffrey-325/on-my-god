@@ -340,7 +340,7 @@ static int RunDiagonalLap(int bd_mode)
                 test3_arc_seen = 1U;
                 test3_last_line_ms = now;
                 PointSignal_Start();
-                xunji_1(2000, 2000);
+                xunji_1(2500, 2500);
             } else if ((uint32_t)(now - diagonal_entry_started) >= DIAGONAL_ENTRY_TURN_MS) {
                 aaa = 0;
                 SET_Motor_PWM(0, 0);
@@ -366,7 +366,7 @@ static int RunDiagonalLap(int bd_mode)
             PointSignal_Start();
             break;
         }
-        xunji_1(2000, 2000);
+        xunji_1(2500, 2500);
         break;
 
     default: break;
