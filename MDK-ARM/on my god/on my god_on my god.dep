@@ -41,7 +41,7 @@ I (../Core/Inc/spi.h)(0x6B007014)
 I (../Core/Inc/tim.h)(0x6B00F72A)
 I (../Core/Inc/usart.h)(0x6B007014)
 I (../Core/Inc/gpio.h)(0x6B004CE5)
-I (../HARDWARE/motor.h)(0x6B11703E)
+I (../HARDWARE/motor.h)(0x6B13CA48)
 I (../HARDWARE/timer.h)(0x6B00711D)
 I (../LOGIC/ALLNeed.h)(0x6B02A9C0)
 I (D:\keil\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)
@@ -1029,7 +1029,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6AEC6C42)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6AEC6C42)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6AEC6C42)
 F (..\HARDWARE\encoder.h)(0x6B010F12)()
-F (..\HARDWARE\motor.c)(0x6B11705B)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\motor.o" --omf_browse "on my god\motor.crf" --depend "on my god\motor.d")
+F (..\HARDWARE\motor.c)(0x6B13CA71)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\motor.o" --omf_browse "on my god\motor.crf" --depend "on my god\motor.d")
 I (../Core/Inc/main.h)(0x6B00764C)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6AEC6C42)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x6B00764B)
@@ -1068,7 +1068,7 @@ I (../LOGIC/delay.h)(0x690C8F6C)
 I (../Core/Inc/tim.h)(0x6B00F72A)
 I (../Core/Inc/gpio.h)(0x6B004CE5)
 I (../LOGIC/pid.h)(0x6A127132)
-I (..\HARDWARE\motor.h)(0x6B11703E)
+I (..\HARDWARE\motor.h)(0x6B13CA48)
 I (../LOGIC/ALLNeed.h)(0x6B02A9C0)
 I (../Core/Inc/usart.h)(0x6B007014)
 I (D:\keil\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)
@@ -1084,7 +1084,7 @@ I (../IMU_bmi270/bmm150.h)(0x5F1E99B8)
 I (../IMU_bmi270/bmm150_defs.h)(0x5F1E99B8)
 I (../IMU_bmi270/imu.h)(0x69D1FEA0)
 I (../HARDWARE/encoder.h)(0x6B010F12)
-F (..\HARDWARE\motor.h)(0x6B11703E)()
+F (..\HARDWARE\motor.h)(0x6B13CA48)()
 F (..\HARDWARE\timer.c)(0x6B00F7E9)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\timer.o" --omf_browse "on my god\timer.crf" --depend "on my god\timer.d")
 I (..\HARDWARE\timer.h)(0x6B00711D)
 I (../Core/Inc/tim.h)(0x6B00F72A)
@@ -1140,7 +1140,7 @@ I (../IMU_bmi270/bmm150_defs.h)(0x5F1E99B8)
 I (../IMU_bmi270/imu.h)(0x69D1FEA0)
 I (../HARDWARE/encoder.h)(0x6B010F12)
 F (..\HARDWARE\timer.h)(0x6B00711D)()
-F (..\HARDWARE\key.c)(0x6B117724)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\key.o" --omf_browse "on my god\key.crf" --depend "on my god\key.d")
+F (..\HARDWARE\key.c)(0x6B13CA71)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\key.o" --omf_browse "on my god\key.crf" --depend "on my god\key.d")
 I (..\HARDWARE\key.h)(0x6B117712)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6AEC6C42)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x6B00764B)
@@ -1176,6 +1176,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6AEC6C42)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6AEC6C42)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6AEC6C42)
 I (../LOGIC/logic.h)(0x6B0B87E3)
+I (..\HARDWARE\motor.h)(0x6B13CA48)
 I (../LOGIC/ALLNeed.h)(0x6B02A9C0)
 I (../Core/Inc/tim.h)(0x6B00F72A)
 I (../Core/Inc/main.h)(0x6B00764C)
@@ -1233,9 +1234,9 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6AEC6C42)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6AEC6C42)
 I (../Core/Inc/usart.h)(0x6B007014)
 I (../Core/Inc/main.h)(0x6B00764C)
-I (../HARDWARE/motor.h)(0x6B11703E)
+I (../HARDWARE/motor.h)(0x6B13CA48)
 I (D:\keil\ARM\ARMCC\include\string.h)(0x5E8E3CC2)
-F (..\LOGIC\ALLNeed.c)(0x6B13B5BC)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\allneed.o" --omf_browse "on my god\allneed.crf" --depend "on my god\allneed.d")
+F (..\LOGIC\ALLNeed.c)(0x6B13E9B6)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\allneed.o" --omf_browse "on my god\allneed.crf" --depend "on my god\allneed.d")
 I (..\LOGIC\ALLNeed.h)(0x6B02A9C0)
 I (../Core/Inc/tim.h)(0x6B00F72A)
 I (../Core/Inc/main.h)(0x6B00764C)
@@ -1288,7 +1289,7 @@ I (../IMU_bmi270/bmm150.h)(0x5F1E99B8)
 I (../IMU_bmi270/bmm150_defs.h)(0x5F1E99B8)
 I (../IMU_bmi270/imu.h)(0x69D1FEA0)
 I (../HARDWARE/encoder.h)(0x6B010F12)
-I (../HARDWARE/motor.h)(0x6B11703E)
+I (../HARDWARE/motor.h)(0x6B13CA48)
 I (../HARDWARE/timer.h)(0x6B00711D)
 F (..\LOGIC\ALLNeed.h)(0x6B02A9C0)()
 F (..\LOGIC\delay.c)(0x69D45D6C)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\delay.o" --omf_browse "on my god\delay.crf" --depend "on my god\delay.d")
@@ -1331,7 +1332,7 @@ F (..\LOGIC\delay.h)(0x690C8F6C)()
 F (..\LOGIC\PID.c)(0x6B1150B0)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\pid.o" --omf_browse "on my god\pid.crf" --depend "on my god\pid.d")
 I (..\LOGIC\pid.h)(0x6A127132)
 F (..\LOGIC\PID.h)(0x6A127132)()
-F (.\logic.c)(0x6B13C60B)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\logic.o" --omf_browse "on my god\logic.crf" --depend "on my god\logic.d")
+F (.\logic.c)(0x6B13CC37)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../HARDWARE -I ../LOGIC -I ../IMU_bmi270-I.\RTE\_on_my_god-ID:\keil\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\keil\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="540" -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx-o "on my god\logic.o" --omf_browse "on my god\logic.crf" --depend "on my god\logic.d")
 I (../Core/Inc/main.h)(0x6B00764C)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6AEC6C42)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x6B00764B)
@@ -1371,7 +1372,7 @@ I (../Core/Inc/spi.h)(0x6B007014)
 I (../Core/Inc/tim.h)(0x6B00F72A)
 I (../Core/Inc/usart.h)(0x6B007014)
 I (../Core/Inc/gpio.h)(0x6B004CE5)
-I (../HARDWARE/motor.h)(0x6B11703E)
+I (../HARDWARE/motor.h)(0x6B13CA48)
 I (../HARDWARE/timer.h)(0x6B00711D)
 I (../LOGIC/ALLNeed.h)(0x6B02A9C0)
 I (D:\keil\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)

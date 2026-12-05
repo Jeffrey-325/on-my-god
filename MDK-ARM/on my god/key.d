@@ -35,6 +35,7 @@ on my god\key.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 on my god\key.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 on my god\key.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 on my god\key.o: ../LOGIC/logic.h
+on my god\key.o: ..\HARDWARE\motor.h
 on my god\key.o: ../LOGIC/ALLNeed.h
 on my god\key.o: ../Core/Inc/tim.h
 on my god\key.o: ../Core/Inc/main.h

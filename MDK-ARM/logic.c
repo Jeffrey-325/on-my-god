@@ -14,23 +14,29 @@
 #include "vofa.h"
 #include "logic.h"
 
+extern float start;
+
+static uint8_t test1_stopped;
+static uint8_t test3_arc_seen;
+static uint32_t test3_last_line_ms;
+
 static int part = 0;
 static int part3 = 0;
 static uint8_t test4_laps;  /* 第四题已完成的圈数，按键重新选题时清零。 */
 
-#define TEST4_ENTRY_STOP_MS 80U      /* 丢线后等待车身停稳。 */
-#define TEST4_ENTRY_TURN_PWM 2000    /* 原地转向时两轮等速反转，可实车微调。 */
-#define TEST4_ENTRY_TURN_MS 1000U    /* 原地找线的最长时间。 */
+#define DIAGONAL_ENTRY_STOP_MS 80U      /* 丢线后等待车身停稳。 */
+#define DIAGONAL_ENTRY_TURN_PWM 2000    /* 原地转向时两轮等速反转，可实车微调。 */
+#define DIAGONAL_ENTRY_TURN_MS 1000U    /* 原地找线的最长时间。 */
 
 enum {
-    TEST4_ENTRY_WAIT_LINE,
-    TEST4_ENTRY_CROSS_LINE,
-    TEST4_ENTRY_STOP,
-    TEST4_ENTRY_TURN,
-    TEST4_ENTRY_FAILED
+    DIAGONAL_ENTRY_WAIT_LINE,
+    DIAGONAL_ENTRY_CROSS_LINE,
+    DIAGONAL_ENTRY_STOP,
+    DIAGONAL_ENTRY_TURN,
+    DIAGONAL_ENTRY_FAILED
 };
-static uint8_t test4_entry_phase;
-static uint32_t test4_entry_started;
+static uint8_t diagonal_entry_phase;
+static uint32_t diagonal_entry_started;
 
 #define POINT_SIGNAL_MS 500U          /* 每次提示持续时间，单位：毫秒 */
 #define POINT_SIGNAL_PORT GPIOD      /* 提示模块接在 PD12 */
@@ -146,12 +152,20 @@ int FindBlackLineAfterCounts(uint32_t target_counts)
 
 void all_init(void)
 {
-	encoder1_num = 0;
-	encoder2_num = 0;
+    /* 按键确认发车时，用车头当前方向作为本次赛道零度。 */
+    start = angle[0];
+    Encoder_Reset();
+    Encoder2_Reset();
+    Motor_ResetRunState();
+    test1_stopped = 0U;
+    test3_arc_seen = 0U;
+    test3_last_line_ms = 0U;
+    point_signal_active = 0U;
+    HAL_GPIO_WritePin(POINT_SIGNAL_PORT, POINT_SIGNAL_PIN, GPIO_PIN_SET);
 	part = 0;
     part3 = 0;
     test4_laps = 0U;
-    test4_entry_phase = TEST4_ENTRY_WAIT_LINE;
+    diagonal_entry_phase = DIAGONAL_ENTRY_WAIT_LINE;
     find_line_state = FIND_LINE_IDLE;  /* 按键重新选题时取消上一次找线。 */
 }
 
@@ -160,14 +174,14 @@ void all_init(void)
 /**********题1******/
 void Test1(void)
 	{
-		static uint8_t stopped = 0;      /* 0=行驶，1=已停车（只变一次） */
+
 
     PointSignal_Update();
-    if (stopped) return;             /* 停住后彻底不管 aaa */
+    if (test1_stopped) return;             /* 停住后彻底不管 aaa */
 
     if (Gray_Read_Filter(4U))
     {
-        stopped = 1;
+        test1_stopped = 1;
         aaa = 0; /* 1 → 0，只变这一次 */
 											/* 立刻刹，不等中断 */
         PointSignal_Start();  /* 第一题：到 B 点停车时提示。 */
@@ -280,174 +294,112 @@ void Test2(void)
 	
 }	
 
-int Test3(void)
+/* 第三、第四题共用的单圈路线。参数仅影响 B 到 D 的直行模式。 */
+static int RunDiagonalLap(int bd_mode)
 {
-	// static  int part3 = 0;
-	
-	static uint8_t arc_seen = 0;
-	static uint32_t last_line_ms = 0;
-    /* 第四题调用第三题，所以两题共用下面的到点提示。 */
+    uint32_t now = HAL_GetTick();
+    uint8_t on_line;
+    uint8_t toward_c;
+
     PointSignal_Update();
+    switch (part3) {
+    case 0:  /* A 到 C */
+    case 2:  /* B 到 D */
+        toward_c = (part3 == 0);
+        on_line = Gray_Read_Filter(4U);
+        switch (diagonal_entry_phase) {
+        case DIAGONAL_ENTRY_WAIT_LINE:
+        case DIAGONAL_ENTRY_CROSS_LINE:
+            /* 首次见线不转弯，保持原速直行到离开黑线。 */
+            aaa = toward_c ? 3 : bd_mode;
+            if (on_line) {
+                diagonal_entry_phase = DIAGONAL_ENTRY_CROSS_LINE;
+            } else if (diagonal_entry_phase == DIAGONAL_ENTRY_CROSS_LINE) {
+                aaa = 0;
+                SET_Motor_PWM(0, 0);
+                diagonal_entry_started = now;
+                diagonal_entry_phase = DIAGONAL_ENTRY_STOP;
+            }
+            break;
 
-		switch(part3)
-	{
-		case 0:      //A->C 斜45直线
-			aaa = 3;
-		if(Gray_Read_Filter(4U))
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 9;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part3 = 1;
-            PointSignal_Start();  /* 到 C 点，进入右侧圆弧。 */
-		}
-		break;
-			
-		
-		case 1: {      //C->B 环
-			 
-    uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(4U);
+        case DIAGONAL_ENTRY_STOP:
+            if ((uint32_t)(now - diagonal_entry_started) < DIAGONAL_ENTRY_STOP_MS) break;
+            /* 按实车验证的电机方向，C 左转，D 右转。 */
+            aaa = 9;
+            SET_Motor_PWM(toward_c ? DIAGONAL_ENTRY_TURN_PWM : -DIAGONAL_ENTRY_TURN_PWM,
+                          toward_c ? -DIAGONAL_ENTRY_TURN_PWM : DIAGONAL_ENTRY_TURN_PWM);
+            diagonal_entry_started = now;
+            diagonal_entry_phase = DIAGONAL_ENTRY_TURN;
+            break;
 
-    if (on_line) {
-        arc_seen = 1;
-        last_line_ms = now;
-    } else if (arc_seen && (uint32_t)(now - last_line_ms) >= 30U) {
-        aaa = 2;
-        part3 = 2;
-        PointSignal_Start();  /* 确认出弧到 B 点后提示。 */
+        case DIAGONAL_ENTRY_TURN:
+            if (on_line) {
+                /* 重新扫到线后接管电机，也以本次见线作为出弧计时起点。 */
+                part3 = toward_c ? 1 : 3;
+                diagonal_entry_phase = DIAGONAL_ENTRY_WAIT_LINE;
+                test3_arc_seen = 1U;
+                test3_last_line_ms = now;
+                PointSignal_Start();
+                xunji_1(2000, 2000);
+            } else if ((uint32_t)(now - diagonal_entry_started) >= DIAGONAL_ENTRY_TURN_MS) {
+                aaa = 0;
+                SET_Motor_PWM(0, 0);
+                diagonal_entry_phase = DIAGONAL_ENTRY_FAILED;
+            }
+            break;
+
+        default: break;  /* 找线失败时保持停车，按键重新发车后清除。 */
+        }
         break;
-    }
 
-    xunji_1(2000, 2000);
-    break;}
-		
-		case 2:
-			aaa = 4;
-		if(Gray_Read_Filter(4U))
-		{
-			aaa = 0;
-			arc_seen = 0;
-			aaa = 9;  // 循迹模式：当前 TIM6 对这个值不写 PWM
-			part3 = 3;
-            PointSignal_Start();  /* 到 D 点，进入左侧圆弧。 */
-		}
-		break;
-		
-		case 3:
-			{  // B->C 循迹
-    uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(4U);
-
-    if (on_line) {
-        arc_seen = 1;
-        last_line_ms = now;
-    } else if (arc_seen && (uint32_t)(now - last_line_ms) >= 30U) {
-        aaa = 0;
-        part3 = 4;
-        PointSignal_Start();  /* 回到 A 点，一圈完成。 */
+    case 1:  /* C 到 B */
+    case 3:  /* D 到 A */
+        on_line = Gray_Read_Filter(4U);
+        if (on_line) {
+            test3_arc_seen = 1U;
+            test3_last_line_ms = now;
+        } else if (test3_arc_seen && (uint32_t)(now - test3_last_line_ms) >= 30U) {
+            /* 到 B 时直接使用本圈的 B 到 D 航向。 */
+            aaa = (part3 == 1) ? bd_mode : 0;
+            part3 = (part3 == 1) ? 2 : 4;
+            test3_arc_seen = 0U;
+            PointSignal_Start();
+            break;
+        }
+        xunji_1(2000, 2000);
         break;
+
+    default: break;
     }
-		    xunji_1(2000, 2000);
-    break;
-	}
-		
-	}
-	return part3;
+    return part3;
 }
 
-
-
-
-
+int Test3(void)
+{
+    return RunDiagonalLap(4);
+}
 
 int i = 0;
 
 void Test4(void)
 {
-    int route_part;
-    uint32_t now;
-    uint8_t toward_c, on_line;
-
-    /* 4 圈跑完：停车待机 */
     if (test4_laps >= 4U) {
         PointSignal_Update();
         aaa = 0;
         return;
     }
 
-    if (part3 == 0 || part3 == 2) {
-        toward_c = (part3 == 0);
-        now = HAL_GetTick();
-        on_line = Gray_Read_Filter(4U);
-        PointSignal_Update();
+    /* 四圈沿用对应的 B 到 D 航向模式 4、5、6、7。 */
+    if (RunDiagonalLap(4 + test4_laps) != 4) return;
 
-        switch (test4_entry_phase) {
-        case TEST4_ENTRY_WAIT_LINE:
-        case TEST4_ENTRY_CROSS_LINE:
-            /* 见线后仍按原速度和航向直行，直到确认离开黑线。 */
-            aaa = toward_c ? 3 : 4 + test4_laps;
-            if (on_line) {
-                test4_entry_phase = TEST4_ENTRY_CROSS_LINE;
-            } else if (test4_entry_phase == TEST4_ENTRY_CROSS_LINE) {
-                aaa = 0;
-                SET_Motor_PWM(0, 0);
-                test4_entry_started = now;
-                test4_entry_phase = TEST4_ENTRY_STOP;
-            }
-            return;
-
-        case TEST4_ENTRY_STOP:
-            if ((uint32_t)(now - test4_entry_started) < TEST4_ENTRY_STOP_MS) return;
-            aaa = 9;  /* 由主循环控制电机，不让直行控制覆盖转向。 */
-            SET_Motor_PWM(toward_c ? TEST4_ENTRY_TURN_PWM : -TEST4_ENTRY_TURN_PWM,
-                          toward_c ? -TEST4_ENTRY_TURN_PWM : TEST4_ENTRY_TURN_PWM);
-            test4_entry_started = now;
-            test4_entry_phase = TEST4_ENTRY_TURN;
-            return;
-
-        case TEST4_ENTRY_TURN:
-            if (!on_line) {
-                if ((uint32_t)(now - test4_entry_started) >= TEST4_ENTRY_TURN_MS) {
-                    aaa = 0;
-                    SET_Motor_PWM(0, 0);
-                    test4_entry_phase = TEST4_ENTRY_FAILED;
-                }
-                return;
-            }
-            /* C 左转、D 右转找到线后，交回第三题的圆弧循迹。 */
-            part3 = toward_c ? 1 : 3;
-            test4_entry_phase = TEST4_ENTRY_WAIT_LINE;
-            PointSignal_Start();
-            break;
-
-        default: return;  /* 找线失败后保持停车，重新选题才恢复。 */
-        }
+    if (++test4_laps < 4U) {
+        part3 = 0;
+        aaa = 3;
     }
 
-    /* 一圈没跑完就继续推进第三题的状态机 */
-    route_part = Test3();
-    if (route_part != 4) return;
-
-    ++test4_laps;
-
-    if (test4_laps < 4U) {
-        part3 = 0;                 /* 复位第三题，开始下一圈 */
-        aaa = 3;                   /* 立即起步，避免中间空一拍 */
-    } else {
-        aaa = 0;                   /* 第 4 圈结束，停车 */
-    }
-
-	
-	
-	
-	
-	
-	
-	
 //    enum { AC = 10, CB, BD, DA, DONE, FAULT };
 //    /* Set both to the measured absolute counts for a forward 1 m roll. */
-//    float error;
+//     float error;
 //		static uint8_t laps;
 //		float right_counts_per_m = 0.0f;
 //    float left_counts_per_m = 0.0f;

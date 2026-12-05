@@ -65,15 +65,15 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (aaa == 3) //第三题A->C
 		{
-			Angle_Control(40,3500,3500);
+			Angle_Control(39,3500,3500);
 		}
 		else if (aaa == 4) //第三题B->D
 		{
-			Angle_Control(145,3500,3500);
+			Angle_Control(144,3500,3500);
 		}
 				else if (aaa == 5) //T4第二圈
 		{
-			Angle_Control(147,3500,3500);
+			Angle_Control(146,3500,3500);
 		}
 				else if (aaa == 6) //T4第三圈
 		{
@@ -81,7 +81,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 				else if (aaa == 7) //T4第四圈
 		{
-			Angle_Control(150,3500,3500);
+			Angle_Control(148,3500,3500);
 		}
 	}
 	

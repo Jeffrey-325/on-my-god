@@ -84,11 +84,34 @@ int zuo_bianma = 0,you_bianma = 0;
 
 /*位置环*/
 
+static int8_t last_direction;
+static uint32_t last_call_ms, last_line_ms;
+static uint8_t gray_value, gray_pending_count;
+
+/* 发车前清除上一趟的循迹、灰度滤波和 PID 历史，保留整定参数。 */
+static void Motor_ClearPidHistory(PID_LocTypeDef *pid)
+{
+    pid->ek = 0.0f;
+    pid->ek1 = 0.0f;
+    pid->last_err_diff = 0.0f;
+    pid->location_sum = 0.0f;
+    pid->out = 0.0f;
+}
+
+void Motor_ResetRunState(void)
+{
+    last_direction = 0;
+    last_call_ms = HAL_GetTick();
+    last_line_ms = last_call_ms;
+    gray_value = 0U;
+    gray_pending_count = 0U;
+    Motor_ClearPidHistory(&Gray_PID);
+    Motor_ClearPidHistory(&BMI_PID);
+}
+
 void xunji_1(int zuo_basic,int you_basic)
 {
     static const int8_t weights[] = {9, 8, 3, 1, -1, -3, -8, -9};
-    static int8_t last_direction;
-    static uint32_t last_call_ms, last_line_ms;
     const uint8_t sensors[] = {Out_1, Out_2, Out_3, Out_4,
                                Out_5, Out_6, Out_7, Out_8};
     const uint32_t now = HAL_GetTick();
@@ -136,22 +159,19 @@ void xunji_1(int zuo_basic,int you_basic)
 /* 每次调用采样一次，新状态连续出现 sample_count 次才更新输出。 */
 uint8_t Gray_Read_Filter(uint8_t sample_count)
 {
-    static uint8_t value;
-    static uint8_t pending_count;
-
     uint8_t now = (Out_1 == 0 || Out_2 == 0 || Out_3 == 0 || Out_4 == 0 ||
                    Out_5 == 0 || Out_6 == 0 || Out_7 == 0 || Out_8 == 0) ? 1 : 0;
 
     /* 传 0 按 1 次处理；读回旧状态就清零，避免把断续采样累加。 */
     if (sample_count == 0U) sample_count = 1U;
-    if (now == value) {
-        pending_count = 0U;
-    } else if (++pending_count >= sample_count) {
-        value = now;
-        pending_count = 0U;
+    if (now == gray_value) {
+        gray_pending_count = 0U;
+    } else if (++gray_pending_count >= sample_count) {
+        gray_value = now;
+        gray_pending_count = 0U;
     }
 
-    return value;
+    return gray_value;
 }
 
 /*速度环*/

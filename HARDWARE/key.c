@@ -1,9 +1,11 @@
 #include "key.h"
 #include "logic.h"
+#include "motor.h"
 #include "ALLNeed.h"
 
 #define KEY_DEBOUNCE_MS 20U
 #define KEY_DOUBLE_CLICK_MS 300U
+#define KEY_START_SETTLE_MS 150U  /* 确认选题后，留出停车和稳定航向的时间。 */
 
 /* 切换题目前重置路线状态。 */
 extern void all_init(void);
@@ -16,6 +18,8 @@ typedef struct {
 
 static KeyState keys[3];
 static uint8_t active_task;
+static uint8_t pending_task;
+static uint32_t task_selected_at;
 
 static uint8_t Key_Pressed(KeyState *state, uint8_t pressed, uint32_t now)
 {
@@ -66,8 +70,18 @@ void Key_Poll(void)
 
     if (selected != 0U) {
         aaa = 0;
+        SET_Motor_PWM(0, 0);
+        active_task = 0U;
+        pending_task = selected;
+        task_selected_at = now;
+    }
+
+    /* 旧题立即退出，停稳后再清状态并启动新一趟。 */
+    if (pending_task != 0U && !pd10_pending &&
+        (uint32_t)(now - task_selected_at) >= KEY_START_SETTLE_MS) {
         all_init();
-        active_task = selected;
+        active_task = pending_task;
+        pending_task = 0U;
     }
 
     switch (active_task) {
