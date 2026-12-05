@@ -100,7 +100,7 @@ int FindBlackLineAfterCounts(uint32_t target_counts)
 
     if ((uint32_t)(now - last_sample) >= FIND_LINE_SAMPLE_MS) {
         last_sample = now;
-        if (Gray_Read_Filter(3U)) {
+        if (Gray_Read_Filter(4U)) {
             if (++line_samples >= FIND_LINE_CONFIRM) {
                 aaa = 0;
                 SET_Motor_PWM(0, 0);
@@ -150,7 +150,7 @@ void Test1(void)
     PointSignal_Update();
     if (stopped) return;             /* 停住后彻底不管 aaa */
 
-    if (Gray_Read_Filter(3U))
+    if (Gray_Read_Filter(4U))
     {
         stopped = 1;
         aaa = 0; /* 1 → 0，只变这一次 */
@@ -191,7 +191,7 @@ void Test2(void)
             /* 计数未到时保持原直行模式，摆头时由找线函数接管电机。 */
             if (find_line_state != FIND_LINE_SCAN) aaa = toward_b ? 1 : 2;
             if (counts == 0U) {
-                if (!Gray_Read_Filter(3U)) break;
+                if (!Gray_Read_Filter(4U)) break;
                 part = toward_b ? TEST2_FIND_B : TEST2_FIND_D;
             }
         }
@@ -214,7 +214,7 @@ void Test2(void)
 	case 1: {  // B->C 循迹
 		
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(3U);
+    uint8_t on_line = Gray_Read_Filter(4U);
 
     if (on_line) {
         arc_seen = 1;
@@ -234,7 +234,7 @@ void Test2(void)
 		
 		case 3: {  // B->C 循迹
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(3U);
+    uint8_t on_line = Gray_Read_Filter(4U);
 
     if (on_line) 
 			{
@@ -278,7 +278,7 @@ int Test3(void)
 	{
 		case 0:      //A->C 斜45直线
 			aaa = 3;
-		if(Gray_Read_Filter(3U))
+		if(Gray_Read_Filter(4U))
 		{
 			aaa = 0;
 			arc_seen = 0;
@@ -292,7 +292,7 @@ int Test3(void)
 		case 1: {      //C->B 环
 			 
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(3U);
+    uint8_t on_line = Gray_Read_Filter(4U);
 
     if (on_line) {
         arc_seen = 1;
@@ -309,7 +309,7 @@ int Test3(void)
 		
 		case 2:
 			aaa = 4;
-		if(Gray_Read_Filter(3U))
+		if(Gray_Read_Filter(4U))
 		{
 			aaa = 0;
 			arc_seen = 0;
@@ -322,7 +322,7 @@ int Test3(void)
 		case 3:
 			{  // B->C 循迹
     uint32_t now = HAL_GetTick();
-    uint8_t on_line = Gray_Read_Filter(3U);
+    uint8_t on_line = Gray_Read_Filter(4U);
 
     if (on_line) {
         arc_seen = 1;
@@ -408,7 +408,7 @@ void Test4(void)
 //        armed = 0;
 //        segment_since = color_since = now;
 //        sample_at = now - 10U;
-//        last_black = Gray_Read_Filter(3U);
+//        last_black = Gray_Read_Filter(4U);
 //        right_origin = Encoder_GetCount();
 //        left_origin = Encoder2_GetCount();
 //    }
@@ -416,7 +416,7 @@ void Test4(void)
 //    if ((uint32_t)(now - sample_at) < 10U) return;
 //    sample_at = now;
 
-//    black = Gray_Read_Filter(3U);
+//    black = Gray_Read_Filter(4U);
 //    if (black != last_black) {
 //        last_black = black;
 //        color_since = now;
