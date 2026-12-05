@@ -18,6 +18,20 @@ static int part = 0;
 static int part3 = 0;
 static uint8_t test4_laps;  /* 第四题已完成的圈数，按键重新选题时清零。 */
 
+#define TEST4_ENTRY_STOP_MS 80U      /* 丢线后等待车身停稳。 */
+#define TEST4_ENTRY_TURN_PWM 2000    /* 原地转向时两轮等速反转，可实车微调。 */
+#define TEST4_ENTRY_TURN_MS 1000U    /* 原地找线的最长时间。 */
+
+enum {
+    TEST4_ENTRY_WAIT_LINE,
+    TEST4_ENTRY_CROSS_LINE,
+    TEST4_ENTRY_STOP,
+    TEST4_ENTRY_TURN,
+    TEST4_ENTRY_FAILED
+};
+static uint8_t test4_entry_phase;
+static uint32_t test4_entry_started;
+
 #define POINT_SIGNAL_MS 500U          /* 每次提示持续时间，单位：毫秒 */
 #define POINT_SIGNAL_PORT GPIOD      /* 提示模块接在 PD12 */
 #define POINT_SIGNAL_PIN GPIO_PIN_12
@@ -137,6 +151,7 @@ void all_init(void)
 	part = 0;
     part3 = 0;
     test4_laps = 0U;
+    test4_entry_phase = TEST4_ENTRY_WAIT_LINE;
     find_line_state = FIND_LINE_IDLE;  /* 按键重新选题时取消上一次找线。 */
 }
 
@@ -351,6 +366,8 @@ int i = 0;
 void Test4(void)
 {
     int route_part;
+    uint32_t now;
+    uint8_t toward_c, on_line;
 
     /* 4 圈跑完：停车待机 */
     if (test4_laps >= 4U) {
@@ -359,12 +376,57 @@ void Test4(void)
         return;
     }
 
+    if (part3 == 0 || part3 == 2) {
+        toward_c = (part3 == 0);
+        now = HAL_GetTick();
+        on_line = Gray_Read_Filter(4U);
+        PointSignal_Update();
+
+        switch (test4_entry_phase) {
+        case TEST4_ENTRY_WAIT_LINE:
+        case TEST4_ENTRY_CROSS_LINE:
+            /* 见线后仍按原速度和航向直行，直到确认离开黑线。 */
+            aaa = toward_c ? 3 : 4 + test4_laps;
+            if (on_line) {
+                test4_entry_phase = TEST4_ENTRY_CROSS_LINE;
+            } else if (test4_entry_phase == TEST4_ENTRY_CROSS_LINE) {
+                aaa = 0;
+                SET_Motor_PWM(0, 0);
+                test4_entry_started = now;
+                test4_entry_phase = TEST4_ENTRY_STOP;
+            }
+            return;
+
+        case TEST4_ENTRY_STOP:
+            if ((uint32_t)(now - test4_entry_started) < TEST4_ENTRY_STOP_MS) return;
+            aaa = 9;  /* 由主循环控制电机，不让直行控制覆盖转向。 */
+            SET_Motor_PWM(toward_c ? TEST4_ENTRY_TURN_PWM : -TEST4_ENTRY_TURN_PWM,
+                          toward_c ? -TEST4_ENTRY_TURN_PWM : TEST4_ENTRY_TURN_PWM);
+            test4_entry_started = now;
+            test4_entry_phase = TEST4_ENTRY_TURN;
+            return;
+
+        case TEST4_ENTRY_TURN:
+            if (!on_line) {
+                if ((uint32_t)(now - test4_entry_started) >= TEST4_ENTRY_TURN_MS) {
+                    aaa = 0;
+                    SET_Motor_PWM(0, 0);
+                    test4_entry_phase = TEST4_ENTRY_FAILED;
+                }
+                return;
+            }
+            /* C 左转、D 右转找到线后，交回第三题的圆弧循迹。 */
+            part3 = toward_c ? 1 : 3;
+            test4_entry_phase = TEST4_ENTRY_WAIT_LINE;
+            PointSignal_Start();
+            break;
+
+        default: return;  /* 找线失败后保持停车，重新选题才恢复。 */
+        }
+    }
+
     /* 一圈没跑完就继续推进第三题的状态机 */
     route_part = Test3();
-    if (route_part == 2 && test4_laps > 0U) {
-        /* 只在 B 到 D 的直线段切换：第 2、3、4 圈分别用 5、6、7。 */
-        aaa = 4 + test4_laps;
-    }
     if (route_part != 4) return;
 
     ++test4_laps;
